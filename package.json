@@ -22,7 +22,7 @@
         ]
     },
     "dependencies": {
-        "@tessellatepos/plugin-sdk": "0.0.2-alpha",
+        "@tessellatepos/plugin-sdk": "0.0.3-alpha",
         "@tessellatepos/sdk": "0.0.1-alpha"
     },
     "devDependencies": {
