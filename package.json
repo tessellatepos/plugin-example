@@ -1,6 +1,6 @@
 {
     "name": "loyalty-sidebar",
-    "version": "0.1.0",
+    "version": "0.0.2-alpha",
     "description": "Reference Tessellate plugin: loyalty points across every UI mount, with its own API routes, database table, hook, and event listener.",
     "license": "MIT",
     "author": "Tessellate POS",
@@ -9,21 +9,27 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite build --watch",
-        "import:test-data": "docker compose up -d postgres && docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U tessellate_user -d tessellate_db -f /test-data/import.sql && docker compose restart backend",
+        "convert:test-data": "node scripts/convert-test-data.ts",
+        "import:test-data": "node scripts/import-test-data.mjs",
         "typecheck": "tsc -b",
         "lint": "eslint ."
     },
     "engines": {
-        "tessellate": "0.1.0-alpha"
+        "tessellate": "0.0.2-alpha"
     },
     "tessellate": {
         "permissions": [
-            "CART"
+            "CART",
+            "CUSTOMER"
+        ],
+        "gatewayScopes": [
+            "plugin:loyalty-sidebar:read"
         ]
     },
     "dependencies": {
         "@tessellatepos/plugin-sdk": "0.0.3-alpha",
-        "@tessellatepos/sdk": "0.0.1-alpha"
+        "@tessellatepos/sdk": "0.0.3-alpha",
+        "zod": "4.6.7"
     },
     "devDependencies": {
         "@eslint/js": "^9.39.5",

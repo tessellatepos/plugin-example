@@ -3,6 +3,7 @@ import {
     type FrontendPlugin,
 } from "@tessellatepos/plugin-sdk";
 import { CheckoutFooter } from "./mounts/CheckoutFooter.tsx";
+import { CustomerPanel } from "./mounts/CustomerPanel.tsx";
 import { DashboardWidget } from "./mounts/DashboardWidget.tsx";
 import { LedgerPage } from "./mounts/LedgerPage.tsx";
 import { LoyaltySidebar } from "./mounts/LoyaltySidebar.tsx";
@@ -41,5 +42,13 @@ export default function register(plugin: FrontendPlugin) {
     plugin.register("ui", {
         mount: PluginUIMountPoint.PAGE,
         component: LedgerPage,
+    });
+    plugin.register("ui", {
+        mount: PluginUIMountPoint.CUSTOMER_PANEL,
+        component: CustomerPanel,
+    });
+    plugin.register("ui", {
+        mount: PluginUIMountPoint.DASHBOARD_WIDGET,
+        component: DashboardWidget,
     });
 }

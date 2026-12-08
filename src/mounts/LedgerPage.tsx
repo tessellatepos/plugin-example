@@ -31,6 +31,7 @@ export function LedgerPage({ context }: { context: PluginContext }) {
                     <thead>
                         <tr>
                             <th style={cellStyle}>Order</th>
+                            <th style={cellStyle}>Customer</th>
                             <th style={cellStyle}>Total</th>
                             <th style={cellStyle}>Points</th>
                             <th style={cellStyle}>Awarded</th>
@@ -40,6 +41,9 @@ export function LedgerPage({ context }: { context: PluginContext }) {
                         {ledger.data.entries.map((entry) => (
                             <tr key={entry.id}>
                                 <td style={cellStyle}>{entry.order_id}</td>
+                                <td style={cellStyle}>
+                                    {entry.customer_id ?? "Walk-in"}
+                                </td>
                                 <td style={cellStyle}>
                                     ${convertCentsToDollars(entry.amount_cents)}
                                 </td>

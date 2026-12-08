@@ -10,6 +10,7 @@
 // The SDK packages are left out of the compiled file: the backend provides
 // them, so imports resolve against its node_modules.
 import { PluginApiMethod, PluginColumnType } from "@tessellatepos/plugin-sdk";
+import { z } from "zod";
 import {
     hooks,
     events,
@@ -51,6 +52,14 @@ export default function register(plugin: ServerPlugin) {
                     },
                     { name: "amount_cents", type: PluginColumnType.INTEGER },
                     { name: "points", type: PluginColumnType.INTEGER },
+                    // The customer the order was placed for. Null for walk-in
+                    // sales. Only the id is stored; names stay in core.
+                    {
+                        name: "customer_id",
+                        type: PluginColumnType.VARCHAR,
+                        length: 64,
+                        nullable: true,
+                    },
                     { name: "created_at", type: PluginColumnType.TIMESTAMP },
                 ],
             },
@@ -85,6 +94,34 @@ export default function register(plugin: ServerPlugin) {
         },
     });
 
+    // Points for one customer, read from the ledger rows the award route
+    // stored. Customer details are never read here, so no CUSTOMER permission.
+    // The `gateway` descriptor also exposes this route to API credentials at
+    // GET /gateway/v1/plugins/loyalty-sidebar/customers/:customerId/summary.
+    // A plugin may only declare its own scopes
+    // (plugin:<name>:<verb>) and operation ids starting with its name. Routes
+    // without a descriptor stay internal.
+    plugin.register("api", {
+        route: "/customers/:customerId/summary",
+        method: PluginApiMethod.GET,
+        gateway: {
+            operationId: "loyalty-sidebar.customerSummary",
+            scope: "plugin:loyalty-sidebar:read",
+            summary: "Loyalty points earned by one customer",
+            location: "none",
+            response: z.object({ orders: z.number(), points: z.number() }),
+        },
+        handler: async (req, ctx) => {
+            const rows = (await ctx.db
+                .table("ledger")
+                .find({ customer_id: req.params.customerId })) as LedgerEntry[];
+            const points = rows.reduce((sum, row) => sum + row.points, 0);
+            return {
+                body: { orders: rows.length, points } satisfies SummaryResponse,
+            };
+        },
+    });
+
     plugin.register("api", {
         route: "/orders/:orderId/award",
         method: PluginApiMethod.POST,
@@ -104,12 +141,28 @@ export default function register(plugin: ServerPlugin) {
                 return { status: 409, body: { error: "Order is not paid" } };
             }
 
+            // The customer comes from the order, not the client. If the order
+            // names a customer the host cannot find, award nothing rather
+            // than credit points to nobody.
+            let customerId: string | null = null;
+            if (order.customerId) {
+                const customer = await ctx.getCustomer(order.customerId);
+                if (!customer) {
+                    return {
+                        status: 409,
+                        body: { error: "Attached customer not found" },
+                    };
+                }
+                customerId = order.customerId;
+            }
+
             const amount = order.totalMoney?.amount ?? 0n;
             try {
                 const entry = (await ledger.insert({
                     order_id: orderId,
                     amount_cents: Number(amount),
                     points: pointsForCents(amount),
+                    customer_id: customerId,
                     created_at: new Date(),
                 })) as LedgerEntry;
                 return {

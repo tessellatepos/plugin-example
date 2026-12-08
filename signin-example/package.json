@@ -1,0 +1,37 @@
+{
+    "name": "signin-example",
+    "version": "0.0.2-alpha",
+    "description": "Example Tessellate sign-in plugin: a declarative OIDC provider and a PIN method built on better-auth.",
+    "license": "MIT",
+    "author": "Tessellate POS",
+    "type": "module",
+    "main": "dist/index.js",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite build --watch",
+        "typecheck": "tsc --noEmit",
+        "test": "node --test test/*.test.ts"
+    },
+    "engines": {
+        "tessellate": "0.0.2-alpha"
+    },
+    "tessellate": {
+        "permissions": [
+            "AUTH"
+        ],
+        "authRoles": [
+            "cashier"
+        ]
+    },
+    "dependencies": {
+        "@tessellatepos/plugin-sdk": "0.0.2-alpha",
+        "better-auth": "1.7.14"
+    },
+    "devDependencies": {
+        "@types/node": "^24.19.2",
+        "@types/react": "^19.3.0",
+        "react": "^19.3.1",
+        "typescript": "~5.9.3",
+        "vite": "^7.3.7"
+    }
+}
