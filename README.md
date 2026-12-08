@@ -78,6 +78,25 @@ curl localhost:3000/plugins/loyalty-sidebar/summary
 curl localhost:3000/plugins/loyalty-sidebar/ledger
 ```
 
+## Releasing
+
+Pushing a version tag publishes an installable release
+(`.github/workflows/release.yml`):
+
+```sh
+npm version minor          # bumps package.json and creates the v0.2.0 tag
+git push --follow-tags
+```
+
+The workflow checks the tag matches `package.json`, builds, and attaches
+`<name>-<version>.zip` (just `package.json` and `dist/`) plus `SHA256SUMS` to
+a GitHub release. A Tessellate owner installs it by pasting the release URL.
+
+Turn on **Immutable releases** in the repository settings once. A published
+release's tag and files then can't be changed, which is what lets the host
+pin an install to it. Never move or reuse a tag; hosts refuse a tag that no
+longer matches what they installed.
+
 ## How the host loads a plugin
 
 1. At startup the backend scans `plugins/*/package.json`. A manifest needs
