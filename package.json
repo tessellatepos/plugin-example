@@ -24,6 +24,10 @@
         ],
         "gatewayScopes": [
             "plugin:loyalty-sidebar:read"
+        ],
+        "pagePaths": [
+            "",
+            "customers"
         ]
     },
     "dependencies": {

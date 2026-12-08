@@ -6,6 +6,7 @@ import { CheckoutFooter } from "./mounts/CheckoutFooter.tsx";
 import { CustomerPanel } from "./mounts/CustomerPanel.tsx";
 import { DashboardWidget } from "./mounts/DashboardWidget.tsx";
 import { LedgerPage } from "./mounts/LedgerPage.tsx";
+import { CustomersPage } from "./mounts/CustomersPage.tsx";
 import { LoyaltySidebar } from "./mounts/LoyaltySidebar.tsx";
 import { ReceiptPoints } from "./mounts/ReceiptPoints.tsx";
 import { SettingsCard } from "./mounts/SettingsCard.tsx";
@@ -41,14 +42,18 @@ export default function register(plugin: FrontendPlugin) {
     });
     plugin.register("ui", {
         mount: PluginUIMountPoint.PAGE,
+        path: "",
+        label: "Ledger",
         component: LedgerPage,
+    });
+    plugin.register("ui", {
+        mount: PluginUIMountPoint.PAGE,
+        path: "customers",
+        label: "Customers",
+        component: CustomersPage,
     });
     plugin.register("ui", {
         mount: PluginUIMountPoint.CUSTOMER_PANEL,
         component: CustomerPanel,
-    });
-    plugin.register("ui", {
-        mount: PluginUIMountPoint.DASHBOARD_WIDGET,
-        component: DashboardWidget,
     });
 }

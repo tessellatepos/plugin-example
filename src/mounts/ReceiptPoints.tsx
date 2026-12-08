@@ -15,7 +15,7 @@ export function ReceiptPoints({ context }: { context: PluginContext }) {
     const orderId = context.order.completedOrder?.id;
     const award = usePluginApi<AwardResponse>(
         context.api,
-        orderId ? `/orders/${encodeURIComponent(orderId)}/award` : null,
+        orderId ? `/api/orders/${encodeURIComponent(orderId)}/award` : null,
         PluginApiMethod.POST,
     );
 

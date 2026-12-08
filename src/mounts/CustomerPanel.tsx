@@ -38,7 +38,7 @@ function CustomerSummary({
 }) {
     const summary = usePluginApi<SummaryResponse>(
         context.api,
-        `/customers/${encodeURIComponent(customerId)}/summary`,
+        `/api/customers/${encodeURIComponent(customerId)}/summary`,
     );
 
     if (summary.status === "loading") return <p>Loading…</p>;

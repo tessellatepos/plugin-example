@@ -11,10 +11,10 @@ const cellStyle = {
 
 /**
  * Mount: PAGE — a full page owned by the plugin, at /plugins/loyalty-sidebar.
- * Lists rows from the plugin's own database table via its /ledger route.
+ * Lists rows from the plugin's own database table via its /api/ledger route.
  */
 export function LedgerPage({ context }: { context: PluginContext }) {
-    const ledger = usePluginApi<LedgerResponse>(context.api, "/ledger");
+    const ledger = usePluginApi<LedgerResponse>(context.api, "/api/ledger");
 
     return (
         <div style={{ ...cardStyle, maxWidth: "48rem", margin: "1.5rem auto" }}>

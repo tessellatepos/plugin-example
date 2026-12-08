@@ -67,13 +67,13 @@ export default function register(plugin: ServerPlugin) {
     });
 
     // ── API mounts ──
-    // Served at /plugins/loyalty-sidebar/<route>; the client calls them with
-    // context.api.call(route, method). Routes use path-to-regexp syntax.
+    // Served at /plugins/loyalty-sidebar/api/<route>; the client calls them
+    // with context.api.call(route, method). Routes use path-to-regexp syntax.
     // Handlers return { status?, body }. The body is sent as JSON, so
     // convert any bigint (e.g. Money.amount) to a number or string first.
 
     plugin.register("api", {
-        route: "/ledger",
+        route: "/api/ledger",
         method: PluginApiMethod.GET,
         handler: async (_req, ctx) => {
             const rows = (await ctx.db.table("ledger").find()) as LedgerEntry[];
@@ -83,7 +83,7 @@ export default function register(plugin: ServerPlugin) {
     });
 
     plugin.register("api", {
-        route: "/summary",
+        route: "/api/summary",
         method: PluginApiMethod.GET,
         handler: async (_req, ctx) => {
             const rows = (await ctx.db.table("ledger").find()) as LedgerEntry[];
@@ -97,12 +97,12 @@ export default function register(plugin: ServerPlugin) {
     // Points for one customer, read from the ledger rows the award route
     // stored. Customer details are never read here, so no CUSTOMER permission.
     // The `gateway` descriptor also exposes this route to API credentials at
-    // GET /gateway/v1/plugins/loyalty-sidebar/customers/:customerId/summary.
+    // GET /gateway/v1/plugins/loyalty-sidebar/api/customers/:customerId/summary.
     // A plugin may only declare its own scopes
     // (plugin:<name>:<verb>) and operation ids starting with its name. Routes
     // without a descriptor stay internal.
     plugin.register("api", {
-        route: "/customers/:customerId/summary",
+        route: "/api/customers/:customerId/summary",
         method: PluginApiMethod.GET,
         gateway: {
             operationId: "loyalty-sidebar.customerSummary",
@@ -123,7 +123,7 @@ export default function register(plugin: ServerPlugin) {
     });
 
     plugin.register("api", {
-        route: "/orders/:orderId/award",
+        route: "/api/orders/:orderId/award",
         method: PluginApiMethod.POST,
         handler: async (req, ctx) => {
             const { orderId } = req.params;
