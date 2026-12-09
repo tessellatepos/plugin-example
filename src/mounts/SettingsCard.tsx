@@ -7,10 +7,10 @@ import { usePluginApi } from "../usePluginApi.ts";
  * Mount: SETTINGS_TAB — fetching data and navigating.
  *
  * `context.navigate` goes through the host's router. Every plugin gets a
- * full-page route at /plugins/<name>, which renders its PAGE mount.
+ * full-page route at /plugins/<name>, which renders its index PAGE mount.
  */
 export function SettingsCard({ context }: { context: PluginContext }) {
-    const summary = usePluginApi<SummaryResponse>(context.api, "/summary");
+    const summary = usePluginApi<SummaryResponse>(context.api, "/api/summary");
 
     return (
         <div

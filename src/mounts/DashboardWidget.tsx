@@ -10,7 +10,7 @@ import { usePluginApi } from "../usePluginApi.ts";
  * and links to the ledger page.
  */
 export function DashboardWidget({ context }: { context: PluginContext }) {
-    const summary = usePluginApi<SummaryResponse>(context.api, "/summary");
+    const summary = usePluginApi<SummaryResponse>(context.api, "/api/summary");
 
     return (
         <div

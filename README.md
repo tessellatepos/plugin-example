@@ -28,16 +28,17 @@ signin-example/      Second plugin: two sign-in methods (OIDC and PIN), its own 
 | Where | Extension point | Example |
 |---|---|---|
 | `index.ts` | Database mount | `ledger` table, provisioned as `loyalty-sidebar-ledger` |
-| `index.ts` | API mounts | `GET /ledger`, `GET /summary`, `GET /customers/:customerId/summary`, `POST /orders/:orderId/award` |
+| `index.ts` | API mounts | `GET /api/ledger`, `GET /api/summary`, `GET /api/customers/:customerId/summary`, `POST /api/orders/:orderId/award` |
 | `index.ts` | Hook `beforeOrderCreate` | Blocks orders with no line items (returns `{ ok: false, reason }`) |
 | `index.ts` | Event `paymentCompleted` | Logs each completed payment |
 | `LoyaltySidebar.tsx` | `CART_SIDEBAR` | Reads `context.cart.getTotal()` for a live points preview |
 | `CheckoutFooter.tsx` | `CHECKOUT_FOOTER` | Reads `context.cart.getItems()` and `context.order.discounts` |
 | `ReceiptPoints.tsx` | `RECEIPT_EXTRA` | POSTs to the plugin's own route to award points for `context.order.completedOrder` |
-| `SettingsCard.tsx` | `SETTINGS_TAB` | Fetches `/summary`; `context.navigate()` opens the plugin page |
-| `DashboardWidget.tsx` | `DASHBOARD_WIDGET` | Fetches `/summary` for the dashboard card; links to the ledger page |
-| `CustomerPanel.tsx` | `CUSTOMER_PANEL` | Points for `context.customer`, from `/customers/:customerId/summary` |
-| `LedgerPage.tsx` | `PAGE` | Full page at `/plugins/loyalty-sidebar` listing ledger rows, with the customer for each |
+| `SettingsCard.tsx` | `SETTINGS_TAB` | Fetches `/api/summary`; `context.navigate()` opens the plugin page |
+| `DashboardWidget.tsx` | `DASHBOARD_WIDGET` | Fetches `/api/summary` for the dashboard card; links to the ledger page |
+| `CustomerPanel.tsx` | `CUSTOMER_PANEL` | Points for `context.customer`, from `/api/customers/:customerId/summary` |
+| `LedgerPage.tsx` | `PAGE` | Index page at `/plugins/loyalty-sidebar` listing ledger rows, with the customer for each |
+| `CustomersPage.tsx` | `PAGE` | Customers subpage at `/plugins/loyalty-sidebar/customers` |
 
 The award route reads the order's `customerId` from the host, checks it with
 `ctx.getCustomer()` (this needs the `CUSTOMER` permission in the manifest), and
@@ -65,7 +66,7 @@ the order on the server.
 One route is also exposed to API credentials through the gateway:
 `GET /customers/:customerId/summary` declares a `gateway` descriptor with the
 scope `plugin:loyalty-sidebar:read`, so a credential holding that scope can call
-`/gateway/v1/plugins/loyalty-sidebar/customers/<id>/summary`. The other routes
+`/gateway/v1/plugins/loyalty-sidebar/api/customers/<id>/summary`. The other routes
 have no descriptor and stay internal. The descriptor needs `zod` (a dependency
 here, resolved from the backend at runtime).
 
@@ -158,8 +159,8 @@ root `docker-compose.yml` has both) and the backend and frontend built from
   ORDER=$(curl -s -X POST localhost:3000/api/v1/orders/create -H "$AUTH" -H "$JSON" \
     -d '{"locationId":"<location id>","discounts":[],"customerId":"'$CUSTOMER'","lineItems":[...]}' | jq -r .id)
   curl -X POST localhost:3000/api/v1/orders/$ORDER/pay-cash -H "$AUTH" -H "$JSON" -d '{"amountTendered":"1000"}'
-  curl -X POST localhost:3000/plugins/loyalty-sidebar/orders/$ORDER/award -H "$AUTH"
-  curl localhost:3000/plugins/loyalty-sidebar/customers/$CUSTOMER/summary -H "$AUTH"
+  curl -X POST localhost:3000/plugins/loyalty-sidebar/api/orders/$ORDER/award -H "$AUTH"
+  curl localhost:3000/plugins/loyalty-sidebar/api/customers/$CUSTOMER/summary -H "$AUTH"
   ```
 
   The ledger page then shows the customer's id on that row. (Copy a
@@ -187,8 +188,8 @@ image tag predates v2; set `TESSELLATE_BACKEND_IMAGE` to a v2 image to use it.
 Try the API directly (these routes need a signed-in session or bearer token):
 
 ```sh
-curl -H "Authorization: Bearer $TOKEN" localhost:3000/plugins/loyalty-sidebar/summary
-curl -H "Authorization: Bearer $TOKEN" localhost:3000/plugins/loyalty-sidebar/ledger
+curl -H "Authorization: Bearer $TOKEN" localhost:3000/plugins/loyalty-sidebar/api/summary
+curl -H "Authorization: Bearer $TOKEN" localhost:3000/plugins/loyalty-sidebar/api/ledger
 ```
 
 Try the gateway route. Create a credential in Settings (or
@@ -198,7 +199,7 @@ Try the gateway route. Create a credential in Settings (or
 
 ```sh
 curl -u "$CLIENT_ID:$CLIENT_SECRET" \
-  localhost:3000/gateway/v1/plugins/loyalty-sidebar/customers/$CUSTOMER/summary
+  localhost:3000/gateway/v1/plugins/loyalty-sidebar/api/customers/$CUSTOMER/summary
 ```
 
 A credential without that scope gets 403 `missing_scope`; the plugin's other
