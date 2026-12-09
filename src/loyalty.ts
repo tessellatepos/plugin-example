@@ -18,6 +18,8 @@ export type LedgerEntry = {
     order_id: string;
     amount_cents: number;
     points: number;
+    /** The customer the points went to, or null for a walk-in sale. */
+    customer_id: string | null;
     created_at: string;
 };
 
