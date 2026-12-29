@@ -1,18 +1,16 @@
 # Runs the full Tessellate stack with this plugin installed, for plugin
 # development. Build the plugin on the host first, then start the stack:
 #
-#   pnpm build              # compiles index.ts and src/client.tsx into dist/
+#   npm run build           # compiles index.ts and src/client.tsx into dist/
 #   docker compose up
-#   pnpm import:test-data   # once the backend is up: loads the demo catalog
 #
 # The backend and frontend are published images on ghcr.io; redis and
-# postgres are the stock images. The backend image is set by
-# TESSELLATE_BACKEND_IMAGE. The default tag is the last published one, which
-# predates the v2 catalog import and DEV_SEED. Point it at a v2 image to use
-# this demo end to end.
+# postgres are the stock images. TESSELLATE_BACKEND_IMAGE and
+# TESSELLATE_FRONTEND_IMAGE choose other builds.
 #
 # DEV_SEED=true makes the backend create the owner admin / password, a
-# "Test Store" with a LOCAL till, on an empty database. Development only.
+# "Test Store" with a LOCAL till and a demo catalog, on an empty database.
+# Development only.
 #
 # Storefront: http://localhost:5173   Backend: http://localhost:3000
 #
@@ -53,7 +51,7 @@ services:
             - "127.0.0.1:5432:5432"
 
     backend:
-        image: ${TESSELLATE_BACKEND_IMAGE:-ghcr.io/tessellatepos/backend:0.1.0-alpha}
+        image: ${TESSELLATE_BACKEND_IMAGE:-ghcr.io/tessellatepos/backend:0.0.3-alpha}
         depends_on:
             redis:
                 condition: service_healthy
@@ -61,6 +59,8 @@ services:
                 condition: service_healthy
         environment:
             PORT: 3000
+            # The image defaults to production, where DEV_SEED refuses to run.
+            NODE_ENV: development
             PROVIDER: local
             # Creates admin / password and "Test Store" on an empty database.
             DEV_SEED: "true"
@@ -88,17 +88,17 @@ services:
               target: /app/plugins/loyalty-sidebar/dist
               read_only: true
         ports:
-            # The storefront calls the backend directly on <host>:3000.
-            - "3000:3000"
+            # For calling the API directly (curl).
+            - "127.0.0.1:3000:3000"
 
     frontend:
-        image: ghcr.io/tessellatepos/frontend:0.1.0-alpha
+        image: ${TESSELLATE_FRONTEND_IMAGE:-ghcr.io/tessellatepos/frontend:0.0.3-alpha}
         depends_on:
             - backend
         environment:
             BACKEND_URL: http://backend:3000
         ports:
-            - "5173:80"
+            - "127.0.0.1:5173:80"
 
 volumes:
     redis-data:

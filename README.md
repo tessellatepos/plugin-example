@@ -1,10 +1,12 @@
 # loyalty-sidebar: example Tessellate plugin
 
-A reference plugin that uses every extension point the plugin SDK offers. It
+A reference plugin that uses most of the extension points in the plugin SDK. It
 runs a simple loyalty program: it previews points in the cart, awards them
 once an order is paid, and keeps a ledger in its own database table.
 
-Copy this directory to start a new plugin.
+Copy this directory to start a new plugin. The
+[plugin SDK README](https://github.com/tessellatepos/plugin-sdk) has a four-file
+quick start and the full reference.
 
 ## Layout
 
@@ -46,9 +48,9 @@ stores only the id in the `customer_id` column of the ledger. Walk-in sales
 store `NULL`. If the order's customer no longer exists, the route returns 409
 and awards nothing.
 
-The ledger table gains `customer_id` in this version. The host creates tables
-with `CREATE TABLE IF NOT EXISTS`, so a database that already has
-`loyalty-sidebar-ledger` needs the column added by hand:
+The host creates tables with `CREATE TABLE IF NOT EXISTS` and never changes an
+existing one. If your `loyalty-sidebar-ledger` table has no `customer_id`
+column, add it by hand:
 
 ```sql
 ALTER TABLE "loyalty-sidebar-ledger" ADD COLUMN customer_id varchar(64);
@@ -58,13 +60,12 @@ The award route only takes an order id. The server re-reads the order through
 `ctx.getOrder()` and works out the points itself, so the client can't inflate
 them. A unique `order_id` column makes repeat calls return the existing row.
 
-The `CUSTOMER_PANEL` mount is registered, but the frontend on `feat/v2` does
-not render it yet and does not put `customer` in the plugin context, so the
-panel stays hidden until the host does. The award still works, because it reads
-the order on the server.
+The till shows `CUSTOMER_PANEL` components once a customer is attached to the
+cart. It has no customer picker yet, so you won't see this one there. The award
+still works, because it reads the order on the server.
 
 One route is also exposed to API credentials through the gateway:
-`GET /customers/:customerId/summary` declares a `gateway` descriptor with the
+`GET /api/customers/:customerId/summary` declares a `gateway` descriptor with the
 scope `plugin:loyalty-sidebar:read`, so a credential holding that scope can call
 `/gateway/v1/plugins/loyalty-sidebar/api/customers/<id>/summary`. The other routes
 have no descriptor and stay internal. The descriptor needs `zod` (a dependency
@@ -75,30 +76,46 @@ own manifest. See `signin-example/README.md`.
 
 ## Build it
 
-Install and build from the monorepo workspace. `@tessellatepos/plugin-sdk` and
-`@tessellatepos/sdk` resolve to the workspace packages at `0.0.2-alpha` (the
-npm release of that version does not have everything these plugins use). Build
-`sdk/` and `plugin-sdk/` first (`pnpm build` in each). Then, in this folder:
+You need Node.js 24 or newer. The SDKs come from npm.
 
 ```sh
-pnpm install --config.link-workspace-packages=true
-pnpm build                  # writes dist/index.js + dist/client.js
-pnpm typecheck
-pnpm lint
+npm install
+npm run build               # writes dist/index.js + dist/client.js
+npm run typecheck
+npm run lint
 ```
-
-The flag matters: without it pnpm looks for `@tessellatepos/sdk@0.0.2-alpha` on
-npm and fails with `ERR_PNPM_NO_MATCHING_VERSION`.
 
 The build is configured by `tessellatePlugin()` from
 `@tessellatepos/plugin-sdk/vite`; one `vite build` produces both files. Build
-`signin-example/` the same way (`pnpm build` in that folder).
+`signin-example/` the same way, in its own folder.
 
 ## Run it with the local provider (no Square)
 
-This is the path verified end to end. You need Postgres and Redis (the repo
-root `docker-compose.yml` has both) and the backend and frontend built from
-`feat/v2`.
+### With Docker
+
+Build the plugin, then start the stack:
+
+```sh
+npm run build
+docker compose up
+```
+
+`docker-compose.yml` runs published backend and frontend images with
+`loyalty-sidebar` mounted, a demo catalog, and the owner `admin` / `password`.
+Open <http://localhost:5173> to sign in. The secrets in the file are for
+development only.
+
+After a client change, rebuild and refresh the browser. After a server change,
+rebuild and run `docker compose restart backend`. To use other images, set
+`TESSELLATE_BACKEND_IMAGE` and `TESSELLATE_FRONTEND_IMAGE`.
+
+### From source
+
+You need Postgres, Redis, and checkouts of the
+[backend](https://github.com/tessellatepos/backend) and
+[frontend](https://github.com/tessellatepos/frontend) beside this one, each with
+its dependencies installed (`pnpm install --ignore-scripts`). These commands
+assume this checkout is named `plugin`.
 
 1. Install both plugins into the backend. The folder name must match the
    plugin's `name`, and the backend reads `plugins/` from its working
@@ -116,7 +133,7 @@ root `docker-compose.yml` has both) and the backend and frontend built from
 2. Start the backend with the local provider and the dev seed:
 
    ```sh
-   PROVIDER=local DEV_SEED=true \
+   NODE_ENV=development PROVIDER=local DEV_SEED=true \
    DATABASE_URL=postgres://user:pass@localhost:5432/tessellate \
    REDIS_URL=redis://localhost:6379/0 \
    TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32) \
@@ -126,11 +143,12 @@ root `docker-compose.yml` has both) and the backend and frontend built from
 
    `DEV_SEED=true` creates the owner `admin` / `password`, a "Test Store"
    location with a till, and loads the demo catalog (see "Demo catalog").
-   It refuses to run when `PUBLIC_URL` is set. The log should say
+   It needs `NODE_ENV=development` and refuses to run when `PUBLIC_URL` or
+   `SETUP_TOKEN` is set. The log should say
    `Activated plugin "loyalty-sidebar"` and `Activated plugin "signin-example"`.
    Restart the backend after changing a plugin's manifest or `dist/index.js`.
 
-3. Start the frontend (`pnpm exec react-router dev --host` in `frontend/`) and
+3. Start the frontend (`pnpm dev` in `frontend/`) and
    sign in as `admin` / `password`.
 
 ### Try the loyalty plugin
@@ -141,7 +159,7 @@ root `docker-compose.yml` has both) and the backend and frontend built from
   lists the id as `deviceId`), add items
   and the cart sidebar shows a points preview. **Checkout** repeats it before
   you pick Cash.
-- Pay cash. The receipt is meant to show "Awarded N points", and the ledger
+- Pay cash. The receipt shows "Awarded N points", and the ledger
   page (`/plugins/loyalty-sidebar`) lists the order as a walk-in sale.
 - With a customer, the frontend has no customer picker yet, so use the API:
 
@@ -167,10 +185,6 @@ root `docker-compose.yml` has both) and the backend and frontend built from
   `lineItems` entry from the storefront's `POST /api/v1/orders/create` request
   in the browser's network tab.)
 
-Known gap in the host, not in the plugins: the customer panel mount is not
-rendered, because the web app has no way to attach a customer to a cart yet.
-The customer award route works when called as above.
-
 ### Try the sign-in plugin
 
 See `signin-example/README.md`. In short: create a cashier
@@ -179,13 +193,9 @@ See `signin-example/README.md`. In short: create a cashier
 cashier set a PIN, then use the PIN pad on the login screen. Five wrong PINs for
 one email lock it for 15 minutes.
 
-### Docker
+### Try the API
 
-`docker-compose.yml` runs the stack from published images and mounts only
-`loyalty-sidebar`. It was not run as part of this refresh. The default backend
-image tag predates v2; set `TESSELLATE_BACKEND_IMAGE` to a v2 image to use it.
-
-Try the API directly (these routes need a signed-in session or bearer token):
+Call the plugin's routes directly (these routes need a signed-in session or bearer token):
 
 ```sh
 curl -H "Authorization: Bearer $TOKEN" localhost:3000/plugins/loyalty-sidebar/api/summary
@@ -214,18 +224,18 @@ nothing else.** The storefront shows real item names and prices and cash orders
 complete with no Square connection.
 
 `test-data/catalog.csv` is the same file, kept here so the plugin repo stands
-alone. Use `pnpm import:test-data` only when the backend is running with an
+alone. Use `npm run import:test-data` only when the backend is running with an
 owner but no catalog (for example, `DEV_SEED` was off, or you emptied the
 catalog):
 
 ```sh
 BACKEND_URL=http://localhost:3000 ADMIN_USERNAME=admin ADMIN_PASSWORD=password \
-  pnpm import:test-data
+  npm run import:test-data
 ```
 
 The script signs in as the owner, prints item, variation and category counts
 before and after, and **does nothing if the catalog already has items**, so it
-cannot duplicate the seeded catalog. `pnpm import:test-data --force` imports
+cannot duplicate the seeded catalog. `npm run import:test-data -- --force` imports
 anyway; rows match existing items by name, so a forced re-import updates the
 same 31 items rather than adding more. It dry-runs first and writes nothing if
 any row is rejected.
@@ -233,7 +243,7 @@ any row is rejected.
 The CSV came from the v1 per-table export. Decisions made in converting it:
 
 - Prices were in minor units (`amount` 100 CAD became `1.00`).
-- Old Square location ids mean nothing in v2, so every item is sold at
+- Old Square location ids mean nothing here, so every item is sold at
   "Test Store".
 - Images, inventory tracking, display names and label colours have no column in
   the v2 import, so they were dropped. Items had no SKUs or UPCs.
@@ -253,7 +263,7 @@ Pushing a version tag publishes an installable release
 (`.github/workflows/release.yml`):
 
 ```sh
-npm version minor          # bumps package.json and creates the v0.2.0 tag
+npm version minor          # bumps package.json and creates the matching tag
 git push --follow-tags
 ```
 
