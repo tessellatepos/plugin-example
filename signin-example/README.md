@@ -28,24 +28,22 @@ tools/mock-idp.mjs  Local stand-in OIDC provider for trying the OIDC method
 
 ## Build and install
 
-This build resolves `@tessellatepos/plugin-sdk` and `@tessellatepos/sdk` at
-`0.0.2-alpha` from the monorepo workspace, not from npm. The npm release of
-`0.0.2-alpha` does not have the auth or dashboard mounts this plugin uses. Build
-it inside the workspace, with both SDKs built first (`pnpm build` in `sdk/` and
-`plugin-sdk/`). Then, from this folder:
+From this folder:
 
 ```sh
-pnpm build                  # writes dist/index.js and dist/client.js
-pnpm test                   # unit tests (node:test)
+npm install
+npm run build               # writes dist/index.js and dist/client.js
+npm test                    # unit tests (node:test)
 ```
 
 Copy the manifest and build output into a backend's plugins folder. The folder
-name must match the `name` in `package.json`:
+name must match the `name` in `package.json`. With the backend checked out beside
+the example plugin:
 
 ```sh
-mkdir -p backend/plugins/signin-example
-cp package.json backend/plugins/signin-example/
-cp -r dist backend/plugins/signin-example/
+mkdir -p ../../backend/plugins/signin-example
+cp package.json ../../backend/plugins/signin-example/
+cp -r dist ../../backend/plugins/signin-example/
 ```
 
 Restart the backend. The log should say `Activated plugin "signin-example"`.
