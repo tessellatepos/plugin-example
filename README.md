@@ -304,3 +304,7 @@ longer matches what they installed.
 - **Don't return bigints from API handlers.** Responses are sent as JSON,
   which can't encode `bigint`, so convert `Money.amount` to a number or
   string first.
+
+## License
+
+[MIT](LICENSE)
