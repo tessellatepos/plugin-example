@@ -1,6 +1,6 @@
 {
     "name": "loyalty-sidebar",
-    "version": "0.0.2-alpha",
+    "version": "0.0.4-alpha",
     "description": "Reference Tessellate plugin: loyalty points across every UI mount, with its own API routes, database table, hook, and event listener.",
     "license": "MIT",
     "author": "Tessellate POS",
@@ -15,7 +15,7 @@
         "lint": "eslint ."
     },
     "engines": {
-        "tessellate": "0.0.2-alpha"
+        "tessellate": "0.0.4-alpha"
     },
     "tessellate": {
         "permissions": [
@@ -31,8 +31,8 @@
         ]
     },
     "dependencies": {
-        "@tessellatepos/plugin-sdk": "0.0.3-alpha",
-        "@tessellatepos/sdk": "0.0.3-alpha",
+        "@tessellatepos/plugin-sdk": "0.0.4-alpha",
+        "@tessellatepos/sdk": "0.0.4-alpha",
         "zod": "4.6.7"
     },
     "devDependencies": {

@@ -1,6 +1,6 @@
 {
     "name": "signin-example",
-    "version": "0.0.2-alpha",
+    "version": "0.0.4-alpha",
     "description": "Example Tessellate sign-in plugin: a declarative OIDC provider and a PIN method built on better-auth.",
     "license": "MIT",
     "author": "Tessellate POS",
@@ -13,7 +13,7 @@
         "test": "node --test test/*.test.ts"
     },
     "engines": {
-        "tessellate": "0.0.2-alpha"
+        "tessellate": "0.0.4-alpha"
     },
     "tessellate": {
         "permissions": [
@@ -24,7 +24,7 @@
         ]
     },
     "dependencies": {
-        "@tessellatepos/plugin-sdk": "0.0.3-alpha",
+        "@tessellatepos/plugin-sdk": "0.0.4-alpha",
         "better-auth": "1.7.14"
     },
     "devDependencies": {
