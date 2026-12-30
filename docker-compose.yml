@@ -51,7 +51,7 @@ services:
             - "127.0.0.1:5432:5432"
 
     backend:
-        image: ${TESSELLATE_BACKEND_IMAGE:-ghcr.io/tessellatepos/backend:0.0.3-alpha}
+        image: ${TESSELLATE_BACKEND_IMAGE:-ghcr.io/tessellatepos/backend:0.0.4-alpha}
         depends_on:
             redis:
                 condition: service_healthy
@@ -92,7 +92,7 @@ services:
             - "127.0.0.1:3000:3000"
 
     frontend:
-        image: ${TESSELLATE_FRONTEND_IMAGE:-ghcr.io/tessellatepos/frontend:0.0.3-alpha}
+        image: ${TESSELLATE_FRONTEND_IMAGE:-ghcr.io/tessellatepos/frontend:0.0.4-alpha}
         depends_on:
             - backend
         environment:
